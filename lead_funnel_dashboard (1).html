@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lead Funnel Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #f5f4f0; --surface: #ffffff; --surface2: #f0ede8;
+  --border: rgba(0,0,0,0.08); --border-md: rgba(0,0,0,0.14);
+  --text: #1a1917; --text-2: #6b6963; --text-3: #a09c96;
+  --green: #1D9E75; --green-bg: #e8f7f2; --green-text: #0c5c43;
+  --amber: #d97706; --amber-bg: #fef3c7; --amber-text: #78350f;
+  --purple: #6d51d8; --purple-bg: #ede9fe; --purple-text: #3730a3;
+  --red: #dc2626; --red-bg: #fee2e2; --red-text: #7f1d1d;
+  --blue: #2563eb; --blue-bg: #dbeafe; --blue-text: #1e3a8a;
+  --teal: #0891b2; --teal-bg: #cffafe; --teal-text: #164e63;
+  --orange: #ea580c; --orange-bg: #ffedd5; --orange-text: #7c2d12;
+  --gray-bg: #e5e3de; --gray-text: #44403c;
+  --radius: 10px; --radius-lg: 14px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.10);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; line-height: 1.6; }
+
+.layout { display: flex; min-height: 100vh; }
+.sidebar { width: 230px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 10; overflow-y: auto; }
+.logo { padding: 22px 20px 18px; border-bottom: 1px solid var(--border); }
+.logo-mark { width: 34px; height: 34px; background: var(--text); border-radius: 9px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+.logo-mark svg { width: 17px; height: 17px; fill: #fff; }
+.logo-title { font-size: 13px; font-weight: 600; }
+.logo-sub { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+.nav { padding: 10px 10px; flex: 1; }
+.nav-section { font-size: 10px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.08em; padding: 12px 10px 5px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius); cursor: pointer; font-size: 13px; font-weight: 500; color: var(--text-2); transition: all 0.15s; margin-bottom: 1px; border: none; background: none; width: 100%; text-align: left; }
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: var(--text); color: #fff; }
+.nav-icon { width: 17px; height: 17px; opacity: 0.65; flex-shrink: 0; }
+.nav-item.active .nav-icon { opacity: 1; filter: invert(1); }
+.nav-badge { margin-left: auto; background: var(--red-bg); color: var(--red-text); font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 100px; min-width: 20px; text-align: center; }
+.nav-item.active .nav-badge { background: rgba(255,255,255,0.25); color: #fff; }
+.sidebar-footer { padding: 14px 20px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-3); }
+.main { margin-left: 230px; flex: 1; }
+.topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 5; }
+.page-title { font-size: 16px; font-weight: 600; }
+.page-sub { font-size: 12px; color: var(--text-3); margin-top: 1px; }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.content { padding: 26px 28px; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow); }
+.card-title { font-size: 11px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 14px; }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; margin-bottom: 22px; }
+.metric-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 20px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+.metric-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.metric-card.m-green::before { background: var(--green); }
+.metric-card.m-amber::before { background: var(--amber); }
+.metric-card.m-purple::before { background: var(--purple); }
+.metric-card.m-blue::before { background: var(--blue); }
+.metric-label { font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+.metric-value { font-size: 26px; font-weight: 600; color: var(--text); font-family: 'DM Mono', monospace; line-height: 1; }
+.metric-sub { font-size: 11px; color: var(--text-3); margin-top: 6px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+
+.badge { display: inline-block; padding: 2px 9px; border-radius: 100px; font-size: 11px; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; }
+.badge-new { background: var(--blue-bg); color: var(--blue-text); }
+.badge-old { background: var(--gray-bg); color: var(--gray-text); }
+.badge-activation { background: var(--green-bg); color: var(--green-text); }
+.badge-followup { background: var(--teal-bg); color: var(--teal-text); }
+.badge-prospect { background: var(--amber-bg); color: var(--amber-text); }
+.badge-fulltime { background: var(--purple-bg); color: var(--purple-text); }
+.badge-dropped { background: var(--red-bg); color: var(--red-text); }
+.badge-overdue { background: var(--red-bg); color: var(--red-text); }
+.badge-today { background: var(--orange-bg); color: var(--orange-text); }
+.badge-upcoming { background: var(--blue-bg); color: var(--blue-text); }
+.badge-done { background: var(--gray-bg); color: var(--gray-text); }
+
+.table-wrap { overflow-x: auto; border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { font-size: 11px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; text-align: left; padding: 11px 16px; border-bottom: 1px solid var(--border); background: var(--surface2); white-space: nowrap; }
+td { padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--surface2); }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group label { font-size: 12px; font-weight: 600; color: var(--text-2); }
+input[type="text"], input[type="number"], input[type="date"], select, textarea { padding: 9px 12px; font-size: 13px; border: 1px solid var(--border-md); border-radius: var(--radius); background: var(--surface); color: var(--text); font-family: 'DM Sans', sans-serif; outline: none; transition: border-color 0.15s; width: 100%; }
+input:focus, select:focus, textarea:focus { border-color: var(--text); box-shadow: 0 0 0 3px rgba(26,25,23,0.06); }
+textarea { resize: vertical; min-height: 72px; }
+
+.btn { padding: 9px 18px; font-size: 13px; font-weight: 600; border-radius: var(--radius); cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 6px; }
+.btn-primary { background: var(--text); color: #fff; }
+.btn-primary:hover { background: #333; }
+.btn-outline { background: transparent; color: var(--text); border-color: var(--border-md); }
+.btn-outline:hover { background: var(--surface2); }
+.btn-danger { background: transparent; color: var(--red); border-color: #fca5a5; }
+.btn-danger:hover { background: var(--red-bg); }
+.btn-success { background: var(--green); color: #fff; }
+.btn-success:hover { background: #168a65; }
+.btn-teal { background: var(--teal); color: #fff; }
+.btn-teal:hover { background: #0e7490; }
+.btn-sm { padding: 5px 12px; font-size: 12px; font-weight: 600; }
+.btn-xs { padding: 3px 9px; font-size: 11px; font-weight: 600; }
+
+.filter-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.filter-btn { padding: 5px 13px; font-size: 12px; font-weight: 600; border-radius: 100px; cursor: pointer; border: 1px solid var(--border-md); background: transparent; color: var(--text-2); font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+.filter-btn:hover { background: var(--surface2); color: var(--text); }
+.filter-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+.avatar { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+.learner-cell { display: flex; align-items: center; gap: 10px; }
+.learner-info { min-width: 0; }
+.learner-name { font-weight: 500; font-size: 13px; }
+.learner-note { font-size: 11px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 180px; }
+
+.funnel-stage { margin-bottom: 14px; }
+.funnel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.funnel-name { font-size: 13px; font-weight: 600; }
+.funnel-meta { font-size: 12px; color: var(--text-3); }
+.funnel-track { background: var(--surface2); border-radius: 6px; height: 30px; overflow: hidden; }
+.funnel-bar { height: 100%; border-radius: 6px; display: flex; align-items: center; padding: 0 12px; font-size: 12px; font-weight: 600; color: #fff; transition: width 0.6s cubic-bezier(0.4,0,0.2,1); white-space: nowrap; }
+.funnel-conv { font-size: 11px; color: var(--text-3); margin-top: 3px; text-align: right; }
+
+.section-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+.section-title { font-size: 15px; font-weight: 600; }
+.section-sub { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+
+.panel { display: none; }
+.panel.active { display: block; }
+
+.recent-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.recent-item:last-child { border-bottom: none; }
+.recent-right { margin-left: auto; text-align: right; flex-shrink: 0; }
+.recent-amount { font-size: 13px; font-weight: 600; font-family: 'DM Mono', monospace; }
+.recent-date { font-size: 11px; color: var(--text-3); }
+.stat-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.stat-row:last-child { border-bottom: none; }
+.stat-row-label { color: var(--text-2); }
+.stat-row-val { font-weight: 600; font-family: 'DM Mono', monospace; }
+.stage-select { border: 1px solid var(--border-md); border-radius: 100px; padding: 3px 10px; font-size: 11px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; background: var(--surface); color: var(--text-2); }
+
+/* Modal */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--surface); border-radius: var(--radius-lg); padding: 26px; width: 100%; max-width: 580px; box-shadow: var(--shadow-md); max-height: 90vh; overflow-y: auto; }
+.modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }
+.modal-title { font-size: 15px; font-weight: 600; }
+.modal-close { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--text-3); line-height: 1; padding: 0 4px; }
+.modal-close:hover { color: var(--text); }
+
+/* Notes */
+.note-item { background: var(--surface2); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 8px; position: relative; }
+.note-item:last-child { margin-bottom: 0; }
+.note-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
+.note-author { font-size: 11px; font-weight: 700; color: var(--text-2); }
+.note-date { font-size: 11px; color: var(--text-3); }
+.note-text { font-size: 13px; color: var(--text); line-height: 1.55; padding-right: 20px; }
+.note-delete { position: absolute; top: 9px; right: 10px; background: none; border: none; color: var(--text-3); cursor: pointer; font-size: 15px; line-height: 1; }
+.note-delete:hover { color: var(--red); }
+
+/* Follow-up cards */
+.fu-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; box-shadow: var(--shadow); margin-bottom: 10px; }
+.fu-card.overdue { border-left: 3px solid var(--red); }
+.fu-card.today { border-left: 3px solid var(--orange); }
+.fu-card.upcoming { border-left: 3px solid var(--blue); }
+.fu-card.done { opacity: 0.52; }
+.fu-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 8px; }
+.fu-card-name { font-size: 13px; font-weight: 600; }
+.fu-card-body { font-size: 13px; color: var(--text-2); margin-bottom: 10px; background: var(--surface2); border-radius: var(--radius); padding: 8px 12px; }
+.fu-card-footer { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fu-empty { text-align: center; padding: 36px; color: var(--text-3); font-size: 13px; }
+
+/* KPI pills */
+.kpi-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+.kpi-pill { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 12px 16px; display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow); flex: 1; min-width: 130px; }
+.kpi-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.kpi-label { font-size: 11px; color: var(--text-3); }
+.kpi-val { font-size: 20px; font-weight: 600; font-family: 'DM Mono', monospace; }
+
+/* Pipeline board */
+.pipeline-wrap { display: grid; grid-template-columns: repeat(5, minmax(170px,1fr)); gap: 12px; overflow-x: auto; padding-bottom: 8px; }
+.pipeline-col { background: var(--surface2); border-radius: var(--radius-lg); padding: 14px 12px; min-height: 200px; }
+.pipeline-col-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.pipeline-col-title { font-size: 11px; font-weight: 700; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.05em; }
+.pipeline-count { background: var(--surface); border: 1px solid var(--border); border-radius: 100px; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--text-2); }
+.pipeline-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 8px; box-shadow: var(--shadow); cursor: pointer; transition: box-shadow 0.15s; }
+.pipeline-card:hover { box-shadow: var(--shadow-md); }
+.pipeline-card-name { font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+.pipeline-card-prog { font-size: 11px; color: var(--text-3); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pipeline-card-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
+
+.divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+.toast { position: fixed; bottom: 22px; right: 22px; background: var(--text); color: #fff; padding: 11px 20px; border-radius: var(--radius); font-size: 13px; font-weight: 500; box-shadow: var(--shadow-md); transform: translateY(70px); opacity: 0; transition: all 0.28s cubic-bezier(0.4,0,0.2,1); z-index: 200; }
+.toast.show { transform: translateY(0); opacity: 1; }
+.empty-state { text-align: center; padding: 36px 20px; color: var(--text-3); }
+.empty-state .empty-icon { font-size: 28px; margin-bottom: 10px; }
+.empty-state p { font-size: 13px; }
+
+@media (max-width: 960px) { .sidebar { display: none; } .main { margin-left: 0; } .metrics { grid-template-columns: 1fr 1fr; } .grid-2 { grid-template-columns: 1fr; } .form-row { grid-template-columns: 1fr; } .form-row-3 { grid-template-columns: 1fr 1fr; } .pipeline-wrap { grid-template-columns: repeat(3, minmax(150px,1fr)); } }
+@media (max-width: 600px) { .metrics { grid-template-columns: 1fr; } .form-row-3 { grid-template-columns: 1fr; } .grid-3 { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v8h-8zm-10 10h8v8H3zm13 0a4 4 0 110 8 4 4 0 010-8z"/></svg></div>
+    <div class="logo-title">Lead Funnel</div>
+    <div class="logo-sub">Activation &amp; Follow-up</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Main</div>
+    <button class="nav-item active" onclick="switchTab('overview',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>Overview
+    </button>
+    <button class="nav-item" onclick="switchTab('enroll',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>Enroll Learner
+    </button>
+    <button class="nav-item" onclick="switchTab('leads',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>All Leads
+    </button>
+    <div class="nav-section">Pipelines</div>
+    <button class="nav-item" onclick="switchTab('funnel',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z"/></svg>Activation Funnel
+    </button>
+    <button class="nav-item" onclick="switchTab('followup',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>Follow-up Pipeline
+      <span class="nav-badge" id="nav-fu-badge" style="display:none;">0</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('pipeline',this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v2H4zm4 5h8v2H8zm3 5h2v2h-2z"/></svg>Pipeline Board
+    </button>
+  </nav>
+  <div class="sidebar-footer">Data saved in browser · v2.0</div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div class="page-title" id="page-title">Overview</div>
+      <div class="page-sub" id="page-sub">Lead nurturing pipeline</div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-outline btn-sm" onclick="exportCSV()">Export CSV</button>
+      <button class="btn btn-primary btn-sm" onclick="switchTab('enroll',null)">+ Add learner</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- OVERVIEW -->
+    <div id="tab-overview" class="panel active">
+      <div class="metrics" id="metrics"></div>
+      <div class="grid-2">
+        <div class="card"><div class="card-title">Recent enrollments</div><div id="recent-list"></div></div>
+        <div class="card"><div class="card-title">Pipeline snapshot</div><div id="mini-funnel"></div></div>
+      </div>
+      <div class="grid-3" style="margin-top:16px;">
+        <div class="card"><div class="card-title">New registrations</div><div class="metric-value" id="ov-new">0</div><div class="metric-sub">First-time enrollments</div></div>
+        <div class="card"><div class="card-title">Returning learners</div><div class="metric-value" id="ov-old">0</div><div class="metric-sub">Re-enrolled</div></div>
+        <div class="card"><div class="card-title">Follow-ups pending</div><div class="metric-value" id="ov-fu">0</div><div class="metric-sub">Due today or overdue</div></div>
+      </div>
+    </div>
+
+    <!-- ENROLL -->
+    <div id="tab-enroll" class="panel">
+      <div class="card" style="max-width:700px;">
+        <div class="section-header">
+          <div><div class="section-title">Enroll a learner</div><div class="section-sub">Add to the activation program pipeline</div></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Learner name *</label><input id="f-name" type="text" placeholder="Full name" /></div>
+          <div class="form-group"><label>Program name *</label><input id="f-program" type="text" placeholder="e.g. Data Science Bootcamp" /></div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group"><label>Amount paid (₹) *</label><input id="f-amount" type="number" placeholder="e.g. 5000" min="0" /></div>
+          <div class="form-group"><label>Date of registration *</label><input id="f-date" type="date" /></div>
+          <div class="form-group"><label>Registration type</label>
+            <select id="f-regtype"><option value="new">New registration</option><option value="old">Returning / old</option></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Current stage</label>
+            <select id="f-stage">
+              <option value="activation">Activation program</option>
+              <option value="followup">Follow-up</option>
+              <option value="prospect">Prospect (full-time)</option>
+              <option value="fulltime">Converted – full-time</option>
+              <option value="dropped">Dropped</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Phone / contact (optional)</label><input id="f-phone" type="text" placeholder="+91 XXXXX XXXXX" /></div>
+        </div>
+        <div class="form-group" style="margin-bottom:20px;"><label>Initial remarks / notes (optional)</label>
+          <textarea id="f-notes" placeholder="Any remarks, observations, or context about this learner..."></textarea>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-primary" onclick="enrollLearner()">Add to funnel</button>
+          <button class="btn btn-outline" onclick="clearForm()">Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALL LEADS -->
+    <div id="tab-leads" class="panel">
+      <div class="section-header">
+        <div>
+          <div class="section-title" id="leads-heading">All leads</div>
+          <div class="section-sub">Change stage inline · click "Notes" to add/view remarks</div>
+        </div>
+        <div class="filter-bar" id="filter-bar">
+          <button class="filter-btn active" onclick="filterLeads('all',this)">All</button>
+          <button class="filter-btn" onclick="filterLeads('activation',this)">Activation</button>
+          <button class="filter-btn" onclick="filterLeads('followup',this)">Follow-up</button>
+          <button class="filter-btn" onclick="filterLeads('prospect',this)">Prospect</button>
+          <button class="filter-btn" onclick="filterLeads('fulltime',this)">Full-time</button>
+          <button class="filter-btn" onclick="filterLeads('dropped',this)">Dropped</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Learner</th><th>Program</th><th>Amount</th><th>Reg. Date</th>
+              <th>Type</th><th>Stage</th><th>Next follow-up</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="leads-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ACTIVATION FUNNEL -->
+    <div id="tab-funnel" class="panel">
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card"><div class="card-title">Lead nurturing funnel</div><div id="full-funnel"></div></div>
+        <div class="card"><div class="card-title">Stage breakdown</div><div id="stage-stats"></div></div>
+      </div>
+      <div class="grid-3">
+        <div class="card"><div class="card-title">Activation revenue</div><div class="metric-value" id="rev-activation">₹0</div><div class="metric-sub">In activation stage</div></div>
+        <div class="card"><div class="card-title">Full-time revenue</div><div class="metric-value" id="rev-fulltime">₹0</div><div class="metric-sub">Converted learners</div></div>
+        <div class="card"><div class="card-title">Conversion rate</div><div class="metric-value" id="conv-rate">0%</div><div class="metric-sub">Activation → full-time</div></div>
+      </div>
+    </div>
+
+    <!-- FOLLOW-UP PIPELINE -->
+    <div id="tab-followup" class="panel">
+      <div class="section-header">
+        <div><div class="section-title">Follow-up Pipeline</div><div class="section-sub">All scheduled follow-ups with remarks and status</div></div>
+        <button class="btn btn-teal btn-sm" onclick="openAddFollowup()">+ Schedule follow-up</button>
+      </div>
+      <div class="kpi-row" id="fu-kpis"></div>
+      <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+        <button class="filter-btn active" onclick="filterFU('all',this)">All</button>
+        <button class="filter-btn" onclick="filterFU('overdue',this)">Overdue</button>
+        <button class="filter-btn" onclick="filterFU('today',this)">Today</button>
+        <button class="filter-btn" onclick="filterFU('upcoming',this)">Upcoming</button>
+        <button class="filter-btn" onclick="filterFU('done',this)">Done</button>
+      </div>
+      <div id="fu-list"></div>
+      <div class="card" style="margin-top:20px;">
+        <div class="card-title">Recent remarks across all learners</div>
+        <div id="all-notes-list"></div>
+      </div>
+    </div>
+
+    <!-- PIPELINE BOARD -->
+    <div id="tab-pipeline" class="panel">
+      <div class="section-header">
+        <div><div class="section-title">Pipeline Board</div><div class="section-sub">Visual kanban by stage · click any card to open notes &amp; remarks</div></div>
+      </div>
+      <div class="pipeline-wrap" id="pipeline-board"></div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- NOTES MODAL -->
+<div class="modal-overlay" id="notes-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modal-learner-name">Notes</div>
+        <div style="font-size:12px;color:var(--text-3);margin-top:2px;" id="modal-learner-meta"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal('notes-modal')">×</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;background:var(--surface2);border-radius:var(--radius);padding:12px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:12px;color:var(--text-3);font-weight:600;">Stage:</span>
+        <select id="modal-stage-select" onchange="changeStageFromModal()" style="width:auto;padding:5px 10px;font-size:12px;border-radius:100px;">
+          <option value="activation">Activation</option>
+          <option value="followup">Follow-up</option>
+          <option value="prospect">Prospect</option>
+          <option value="fulltime">Full-time</option>
+          <option value="dropped">Dropped</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:12px;color:var(--text-3);font-weight:600;">Next follow-up:</span>
+        <input type="date" id="modal-fu-date" style="width:auto;padding:5px 10px;font-size:12px;border-radius:var(--radius);" onchange="saveFUDate()" />
+      </div>
+    </div>
+    <div style="margin-bottom:16px;">
+      <div class="form-group" style="margin-bottom:8px;">
+        <label>Add remark / note</label>
+        <textarea id="modal-note-text" placeholder="Write your follow-up remark, observation, or next step..." style="min-height:64px;"></textarea>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="addNote()">Save remark</button>
+    </div>
+    <div class="divider"></div>
+    <div style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;">Remarks history</div>
+    <div id="modal-notes-list"></div>
+  </div>
+</div>
+
+<!-- ADD FOLLOW-UP MODAL -->
+<div class="modal-overlay" id="fu-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Schedule Follow-up</div>
+      <button class="modal-close" onclick="closeModal('fu-modal')">×</button>
+    </div>
+    <div class="form-group" style="margin-bottom:12px;"><label>Learner *</label><select id="fu-learner-select"></select></div>
+    <div class="form-row">
+      <div class="form-group"><label>Follow-up date *</label><input id="fu-date-input" type="date" /></div>
+      <div class="form-group"><label>Follow-up type</label>
+        <select id="fu-type-select">
+          <option value="call">📞 Phone call</option>
+          <option value="message">💬 WhatsApp / message</option>
+          <option value="email">✉️ Email</option>
+          <option value="meeting">🤝 Meeting</option>
+          <option value="other">🔔 Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:16px;"><label>Remark / agenda</label>
+      <textarea id="fu-remark" placeholder="What to discuss, goal of this follow-up..." style="min-height:64px;"></textarea>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-teal" onclick="scheduleFollowup()">Schedule</button>
+      <button class="btn btn-outline" onclick="closeModal('fu-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══ DATA ═══ */
+let leads     = JSON.parse(localStorage.getItem('lfd_leads_v3') || '[]');
+let followups = JSON.parse(localStorage.getItem('lfd_followups_v3') || '[]');
+let activeLeadId = null;
+let fuFilter = 'all';
+let leadsFilter = 'all';
+
+const stages = {
+  activation: { label:'Activation', color:'#1D9E75', badge:'badge-activation' },
+  followup:   { label:'Follow-up',  color:'#0891b2', badge:'badge-followup' },
+  prospect:   { label:'Prospect',   color:'#d97706', badge:'badge-prospect' },
+  fulltime:   { label:'Full-time',  color:'#6d51d8', badge:'badge-fulltime' },
+  dropped:    { label:'Dropped',    color:'#dc2626', badge:'badge-dropped' }
+};
+
+const fuTypeLabels = { call:'📞 Call', message:'💬 Message', email:'✉️ Email', meeting:'🤝 Meeting', other:'🔔 Other' };
+
+const pageMeta = {
+  overview: { title:'Overview', sub:'Lead nurturing pipeline' },
+  enroll:   { title:'Enroll Learner', sub:'Add to activation program' },
+  leads:    { title:'All Leads', sub:'Manage learner stages · click Notes to add remarks' },
+  funnel:   { title:'Activation Funnel', sub:'Pipeline analytics' },
+  followup: { title:'Follow-up Pipeline', sub:'Scheduled follow-ups · remarks · status tracking' },
+  pipeline: { title:'Pipeline Board', sub:'Kanban view across all stages' }
+};
+
+const avatarColors = ['#1D9E75','#6d51d8','#D85A30','#2563eb','#d97706','#0891b2','#993556'];
+function initials(n) { return (n||'?').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2); }
+function avatarColor(n) { let h=0; for(let c of (n||'')) h=(h+c.charCodeAt(0))%avatarColors.length; return avatarColors[h]; }
+function fmtMoney(v) { return '₹'+Number(v||0).toLocaleString('en-IN'); }
+function fmtDate(d) { if(!d) return '—'; try { const [y,m,dy]=d.split('-'); return `${dy}/${m}/${y}`; } catch(e) { return d; } }
+function today() { return new Date().toISOString().split('T')[0]; }
+function fuStatus(dateStr) {
+  if(!dateStr) return 'upcoming';
+  const t = today();
+  if(dateStr < t) return 'overdue';
+  if(dateStr === t) return 'today';
+  return 'upcoming';
+}
+function escHtml(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function save() {
+  localStorage.setItem('lfd_leads_v3', JSON.stringify(leads));
+  localStorage.setItem('lfd_followups_v3', JSON.stringify(followups));
+}
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = type==='error' ? '#dc2626' : '#1a1917';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+/* ═══ NAVIGATION ═══ */
+function switchTab(name, btn) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if(btn) btn.classList.add('active');
+  else {
+    const map=['overview','enroll','leads','funnel','followup','pipeline'];
+    document.querySelectorAll('.nav-item')[map.indexOf(name)]?.classList.add('active');
+  }
+  document.getElementById('page-title').textContent = pageMeta[name]?.title||name;
+  document.getElementById('page-sub').textContent   = pageMeta[name]?.sub||'';
+}
+
+/* ═══ ENROLL ═══ */
+function enrollLearner() {
+  const name    = document.getElementById('f-name').value.trim();
+  const program = document.getElementById('f-program').value.trim();
+  const amount  = parseFloat(document.getElementById('f-amount').value)||0;
+  const date    = document.getElementById('f-date').value;
+  const regtype = document.getElementById('f-regtype').value;
+  const stage   = document.getElementById('f-stage').value;
+  const notesTxt= document.getElementById('f-notes').value.trim();
+  const phone   = document.getElementById('f-phone').value.trim();
+  if(!name)    { showToast('Please enter learner name','error'); return; }
+  if(!program) { showToast('Please enter program name','error'); return; }
+  if(!date)    { showToast('Please select registration date','error'); return; }
+  const lead = { id:Date.now(), name, program, amount, date, regtype, stage, phone, notes:[], followupDate:'' };
+  if(notesTxt) lead.notes.push({ id:Date.now()+1, text:notesTxt, ts:new Date().toISOString() });
+  leads.push(lead);
+  save(); clearForm(); showToast(`${name} added to funnel!`); render();
+  switchTab('overview', null);
+}
+function clearForm() {
+  ['f-name','f-program','f-amount','f-notes','f-phone'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-regtype').value='new';
+  document.getElementById('f-stage').value='activation';
+  document.getElementById('f-date').value=today();
+}
+
+/* ═══ STAGE CHANGE ═══ */
+function changeStage(id, newStage) {
+  const l=leads.find(x=>x.id===id);
+  if(l){ l.stage=newStage; save(); render(); showToast(`Stage → ${stages[newStage].label}`); }
+}
+function changeStageFromModal() {
+  const l=leads.find(x=>x.id===activeLeadId);
+  if(!l) return;
+  l.stage=document.getElementById('modal-stage-select').value;
+  save(); render(); showToast(`Stage → ${stages[l.stage].label}`);
+}
+function saveFUDate() {
+  const l=leads.find(x=>x.id===activeLeadId);
+  if(!l) return;
+  l.followupDate=document.getElementById('modal-fu-date').value;
+  save(); render();
+}
+
+/* ═══ NOTES / REMARKS ═══ */
+function openNotes(id) {
+  activeLeadId=id;
+  const l=leads.find(x=>x.id===id);
+  if(!l) return;
+  document.getElementById('modal-learner-name').textContent=l.name;
+  document.getElementById('modal-learner-meta').textContent=`${l.program} · ${fmtDate(l.date)} · ${stages[l.stage]?.label}`;
+  document.getElementById('modal-stage-select').value=l.stage;
+  document.getElementById('modal-fu-date').value=l.followupDate||'';
+  document.getElementById('modal-note-text').value='';
+  renderModalNotes(l);
+  document.getElementById('notes-modal').classList.add('open');
+}
+function renderModalNotes(l) {
+  const el=document.getElementById('modal-notes-list');
+  const notes=l.notes||[];
+  if(!notes.length){ el.innerHTML='<div style="font-size:13px;color:var(--text-3);padding:12px 0;">No remarks yet. Add the first one above.</div>'; return; }
+  el.innerHTML=[...notes].reverse().map(n=>`
+    <div class="note-item">
+      <div class="note-meta">
+        <span class="note-author">Remark</span>
+        <span class="note-date">${new Date(n.ts).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</span>
+      </div>
+      <div class="note-text">${escHtml(n.text)}</div>
+      <button class="note-delete" onclick="deleteNote(${l.id},${n.id})" title="Delete">×</button>
+    </div>
+  `).join('');
+}
+function addNote() {
+  const text=document.getElementById('modal-note-text').value.trim();
+  if(!text){ showToast('Write a remark first','error'); return; }
+  const l=leads.find(x=>x.id===activeLeadId);
+  if(!l) return;
+  if(!l.notes) l.notes=[];
+  l.notes.push({ id:Date.now(), text, ts:new Date().toISOString() });
+  document.getElementById('modal-note-text').value='';
+  save(); renderModalNotes(l); render(); showToast('Remark saved');
+}
+function deleteNote(leadId, noteId) {
+  const l=leads.find(x=>x.id===leadId);
+  if(!l) return;
+  l.notes=(l.notes||[]).filter(n=>n.id!==noteId);
+  save(); renderModalNotes(l); render();
+}
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+/* ═══ FOLLOW-UPS ═══ */
+function openAddFollowup() {
+  const sel=document.getElementById('fu-learner-select');
+  if(!leads.length){ showToast('Add learners first','error'); return; }
+  sel.innerHTML=leads.map(l=>`<option value="${l.id}">${escHtml(l.name)} – ${escHtml(l.program)}</option>`).join('');
+  document.getElementById('fu-date-input').value=today();
+  document.getElementById('fu-remark').value='';
+  document.getElementById('fu-modal').classList.add('open');
+}
+function scheduleFollowup() {
+  const leadId=parseInt(document.getElementById('fu-learner-select').value);
+  const date=document.getElementById('fu-date-input').value;
+  const type=document.getElementById('fu-type-select').value;
+  const remark=document.getElementById('fu-remark').value.trim();
+  if(!date){ showToast('Please pick a date','error'); return; }
+  const l=leads.find(x=>x.id===leadId);
+  if(!l){ showToast('Learner not found','error'); return; }
+  followups.push({ id:Date.now(), leadId, leadName:l.name, program:l.program, date, type, remark, done:false });
+  if(!l.followupDate || date < l.followupDate) l.followupDate=date;
+  save(); closeModal('fu-modal'); render();
+  showToast(`Follow-up scheduled for ${fmtDate(date)}`);
+}
+function markFUDone(id) {
+  const fu=followups.find(x=>x.id===id);
+  if(fu){ fu.done=!fu.done; save(); render(); }
+}
+function deleteFU(id) {
+  if(!confirm('Delete this follow-up?')) return;
+  followups=followups.filter(x=>x.id!==id);
+  save(); render();
+}
+function filterFU(val, btn) {
+  fuFilter=val;
+  document.querySelectorAll('#tab-followup .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderFollowups();
+}
+function filterLeads(stage, btn) {
+  leadsFilter=stage;
+  document.querySelectorAll('#filter-bar .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderLeadsTable();
+}
+function deleteLead(id) {
+  const l=leads.find(x=>x.id===id);
+  if(!l) return;
+  if(!confirm(`Remove ${l.name} from the funnel?`)) return;
+  leads=leads.filter(x=>x.id!==id);
+  followups=followups.filter(x=>x.leadId!==id);
+  save(); render(); showToast('Learner removed');
+}
+
+/* ═══ EXPORT ═══ */
+function exportCSV() {
+  if(!leads.length){ showToast('No data to export','error'); return; }
+  const headers=['Name','Program','Amount','Date','Type','Stage','Phone','Remarks','Next Follow-up'];
+  const rows=leads.map(l=>[l.name,l.program,l.amount,l.date,l.regtype,stages[l.stage]?.label||l.stage,l.phone||'',(l.notes||[]).length,l.followupDate||''].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
+  const csv=[headers.join(','),...rows].join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='lead_funnel.csv'; a.click();
+  showToast('CSV exported!');
+}
+
+/* ═══ RENDER ═══ */
+function renderMetrics() {
+  const total=leads.length, ft=leads.filter(x=>x.stage==='fulltime').length;
+  const rate=total?Math.round((ft/total)*100):0;
+  const rev=leads.reduce((s,l)=>s+Number(l.amount||0),0);
+  document.getElementById('metrics').innerHTML=`
+    <div class="metric-card m-green"><div class="metric-label">Total leads</div><div class="metric-value">${total}</div><div class="metric-sub">In pipeline</div></div>
+    <div class="metric-card m-amber"><div class="metric-label">In activation</div><div class="metric-value">${leads.filter(x=>x.stage==='activation').length}</div><div class="metric-sub">Active learners</div></div>
+    <div class="metric-card m-purple"><div class="metric-label">Converted</div><div class="metric-value">${ft}</div><div class="metric-sub">${rate}% conversion rate</div></div>
+    <div class="metric-card m-blue"><div class="metric-label">Total revenue</div><div class="metric-value">${fmtMoney(rev)}</div><div class="metric-sub">All enrollments</div></div>
+  `;
+  document.getElementById('ov-new').textContent=leads.filter(x=>x.regtype==='new').length;
+  document.getElementById('ov-old').textContent=leads.filter(x=>x.regtype==='old').length;
+  const pendingFU=followups.filter(x=>!x.done&&(fuStatus(x.date)==='overdue'||fuStatus(x.date)==='today')).length;
+  document.getElementById('ov-fu').textContent=pendingFU;
+  const urgentFU=followups.filter(x=>!x.done&&fuStatus(x.date)!=='upcoming').length;
+  const badge=document.getElementById('nav-fu-badge');
+  badge.textContent=urgentFU; badge.style.display=urgentFU?'':'none';
+}
+
+function renderRecent() {
+  const el=document.getElementById('recent-list');
+  const sorted=[...leads].sort((a,b)=>b.id-a.id).slice(0,6);
+  if(!sorted.length){ el.innerHTML='<div class="empty-state"><div class="empty-icon">📋</div><p>No learners yet.</p></div>'; return; }
+  el.innerHTML=sorted.map(l=>`
+    <div class="recent-item">
+      <div class="avatar" style="background:${avatarColor(l.name)}22;color:${avatarColor(l.name)};">${initials(l.name)}</div>
+      <div><div style="font-size:13px;font-weight:500;">${escHtml(l.name)}</div><div style="font-size:11px;color:var(--text-3);">${escHtml(l.program)}</div></div>
+      <div class="recent-right"><div class="recent-amount">${fmtMoney(l.amount)}</div><div class="recent-date"><span class="badge ${stages[l.stage]?.badge}">${stages[l.stage]?.label}</span></div></div>
+    </div>
+  `).join('');
+}
+
+function renderFunnel(elId, mini) {
+  const el=document.getElementById(elId);
+  const total=leads.length||1;
+  const keys=['activation','followup','prospect','fulltime','dropped'];
+  const counts={}; keys.forEach(s=>counts[s]=leads.filter(x=>x.stage===s).length);
+  const mx=Math.max(...Object.values(counts),1);
+  el.innerHTML=keys.map((s,i)=>{
+    const c=counts[s], pct=Math.round((c/total)*100), barW=Math.max(4,Math.round((c/mx)*100));
+    const prev=i>0?counts[keys[i-1]]:null;
+    const conv=prev!==null?(prev>0?Math.round((c/prev)*100):0):null;
+    return `<div class="funnel-stage">
+      <div class="funnel-header"><span class="funnel-name">${stages[s].label}</span><span class="funnel-meta">${c} · ${pct}%</span></div>
+      <div class="funnel-track"><div class="funnel-bar" style="width:${barW}%;background:${stages[s].color};">${c>0?c:''}</div></div>
+      ${!mini&&conv!==null?`<div class="funnel-conv">${conv}% from previous stage</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function renderStageStats() {
+  const el=document.getElementById('stage-stats'); if(!el) return;
+  const total=leads.length||1;
+  const keys=['activation','followup','prospect','fulltime','dropped'];
+  const counts={}; keys.forEach(s=>counts[s]=leads.filter(x=>x.stage===s).length);
+  el.innerHTML=keys.map(s=>`
+    <div class="stat-row">
+      <span class="stat-row-label"><span class="badge ${stages[s].badge}">${stages[s].label}</span></span>
+      <span class="stat-row-val">${counts[s]} <span style="font-size:11px;color:var(--text-3);font-family:sans-serif;">(${Math.round((counts[s]/total)*100)}%)</span></span>
+    </div>
+  `).join('');
+}
+
+function renderLeadsTable() {
+  const filtered=leadsFilter==='all'?leads:leads.filter(x=>x.stage===leadsFilter);
+  document.getElementById('leads-heading').textContent=`All leads (${leads.length})`;
+  const tbody=document.getElementById('leads-table');
+  if(!filtered.length){ tbody.innerHTML=`<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">🔍</div><p>No learners in this stage</p></div></td></tr>`; return; }
+  tbody.innerHTML=[...filtered].sort((a,b)=>b.id-a.id).map(l=>{
+    const nc=(l.notes||[]).length;
+    const fst=l.followupDate?fuStatus(l.followupDate):'';
+    const fuBadge=fst?`<span class="badge badge-${fst==='overdue'?'overdue':fst==='today'?'today':'upcoming'}">${fst==='overdue'?'Overdue':fst==='today'?'Today':fmtDate(l.followupDate)}</span>`:`<span style="color:var(--text-3);font-size:12px;">—</span>`;
+    return `<tr>
+      <td><div class="learner-cell">
+        <div class="avatar" style="background:${avatarColor(l.name)}22;color:${avatarColor(l.name)};">${initials(l.name)}</div>
+        <div class="learner-info">
+          <div class="learner-name">${escHtml(l.name)}</div>
+          ${nc?`<div class="learner-note">💬 ${nc} remark${nc>1?'s':''}</div>`:''}
+        </div>
+      </div></td>
+      <td>${escHtml(l.program)}</td>
+      <td><span style="font-family:'DM Mono',monospace;">${fmtMoney(l.amount)}</span></td>
+      <td>${fmtDate(l.date)}</td>
+      <td><span class="badge ${l.regtype==='new'?'badge-new':'badge-old'}">${l.regtype==='new'?'New':'Returning'}</span></td>
+      <td><select class="stage-select" onchange="changeStage(${l.id},this.value)">${Object.entries(stages).map(([k,v])=>`<option value="${k}"${l.stage===k?' selected':''}>${v.label}</option>`).join('')}</select></td>
+      <td>${fuBadge}</td>
+      <td><div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="openNotes(${l.id})">📝 Notes</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteLead(${l.id})">Remove</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderFollowups() {
+  const overdue=followups.filter(x=>!x.done&&fuStatus(x.date)==='overdue').length;
+  const todayC=followups.filter(x=>!x.done&&fuStatus(x.date)==='today').length;
+  const upcoming=followups.filter(x=>!x.done&&fuStatus(x.date)==='upcoming').length;
+  const done=followups.filter(x=>x.done).length;
+  document.getElementById('fu-kpis').innerHTML=`
+    <div class="kpi-pill"><div class="kpi-dot" style="background:#dc2626;"></div><div><div class="kpi-label">Overdue</div><div class="kpi-val">${overdue}</div></div></div>
+    <div class="kpi-pill"><div class="kpi-dot" style="background:#ea580c;"></div><div><div class="kpi-label">Due today</div><div class="kpi-val">${todayC}</div></div></div>
+    <div class="kpi-pill"><div class="kpi-dot" style="background:#2563eb;"></div><div><div class="kpi-label">Upcoming</div><div class="kpi-val">${upcoming}</div></div></div>
+    <div class="kpi-pill"><div class="kpi-dot" style="background:#1D9E75;"></div><div><div class="kpi-label">Done</div><div class="kpi-val">${done}</div></div></div>
+  `;
+
+  let list=fuFilter==='all'?[...followups]:[...followups].filter(x=>{
+    if(fuFilter==='done') return x.done;
+    if(x.done) return false;
+    return fuStatus(x.date)===fuFilter;
+  });
+  list.sort((a,b)=>{ if(a.done&&!b.done) return 1; if(!a.done&&b.done) return -1; return a.date<b.date?-1:1; });
+
+  const el=document.getElementById('fu-list');
+  if(!list.length){ el.innerHTML=`<div class="fu-empty">No follow-ups in this category.<br>Click "+ Schedule follow-up" to add one.</div>`; }
+  else el.innerHTML=list.map(fu=>{
+    const st=fu.done?'done':fuStatus(fu.date);
+    const l=leads.find(x=>x.id===fu.leadId);
+    return `<div class="fu-card ${st}">
+      <div class="fu-card-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          ${l?`<div class="avatar" style="background:${avatarColor(l.name)}22;color:${avatarColor(l.name)};width:28px;height:28px;font-size:10px;">${initials(l.name)}</div>`:''}
+          <div><div class="fu-card-name">${escHtml(fu.leadName)}</div><div style="font-size:11px;color:var(--text-3);">${escHtml(fu.program||'')}</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          ${l?`<span class="badge ${stages[l.stage]?.badge}">${stages[l.stage]?.label}</span>`:''}
+          <span class="badge badge-${st==='done'?'done':st==='overdue'?'overdue':st==='today'?'today':'upcoming'}">${st==='done'?'Done':st==='overdue'?'Overdue':st==='today'?'Today':fmtDate(fu.date)}</span>
+        </div>
+      </div>
+      ${fu.remark?`<div class="fu-card-body">${escHtml(fu.remark)}</div>`:''}
+      <div class="fu-card-footer">
+        <span style="font-size:11px;color:var(--text-3);">${fuTypeLabels[fu.type]||fu.type} · ${fmtDate(fu.date)}</span>
+        <div style="margin-left:auto;display:flex;gap:6px;">
+          ${l?`<button class="btn btn-outline btn-xs" onclick="openNotes(${l.id})">📝 Notes</button>`:''}
+          <button class="btn ${fu.done?'btn-outline':'btn-success'} btn-xs" onclick="markFUDone(${fu.id})">${fu.done?'Undo':'✓ Done'}</button>
+          <button class="btn btn-danger btn-xs" onclick="deleteFU(${fu.id})">Delete</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // All notes section
+  const notesList=[];
+  leads.forEach(l=>{ (l.notes||[]).forEach(n=>notesList.push({...n,leadName:l.name,leadId:l.id,stage:l.stage})); });
+  notesList.sort((a,b)=>b.ts>a.ts?1:-1);
+  const anEl=document.getElementById('all-notes-list');
+  const recent=notesList.slice(0,10);
+  if(!recent.length){ anEl.innerHTML='<div style="font-size:13px;color:var(--text-3);padding:8px 0;">No remarks yet.</div>'; return; }
+  anEl.innerHTML=recent.map(n=>`
+    <div class="note-item">
+      <div class="note-meta">
+        <span class="note-author" style="cursor:pointer;color:var(--blue);" onclick="openNotes(${n.leadId})">${escHtml(n.leadName)}</span>
+        <span class="badge ${stages[n.stage]?.badge}" style="margin-left:8px;">${stages[n.stage]?.label}</span>
+        <span class="note-date">${new Date(n.ts).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</span>
+      </div>
+      <div class="note-text">${escHtml(n.text)}</div>
+      <button class="note-delete" onclick="deleteNote(${n.leadId},${n.id})" title="Delete">×</button>
+    </div>
+  `).join('');
+}
+
+function renderPipelineBoard() {
+  const el=document.getElementById('pipeline-board');
+  const keys=['activation','followup','prospect','fulltime','dropped'];
+  el.innerHTML=keys.map(s=>{
+    const group=leads.filter(x=>x.stage===s);
+    return `<div class="pipeline-col">
+      <div class="pipeline-col-header">
+        <span class="pipeline-col-title">${stages[s].label}</span>
+        <span class="pipeline-count">${group.length}</span>
+      </div>
+      ${group.length===0?`<div style="font-size:12px;color:var(--text-3);text-align:center;margin-top:16px;">Empty</div>`:''}
+      ${group.map(l=>`
+        <div class="pipeline-card" onclick="openNotes(${l.id})">
+          <div class="pipeline-card-name">${escHtml(l.name)}</div>
+          <div class="pipeline-card-prog">${escHtml(l.program)}</div>
+          <div class="pipeline-card-foot">
+            <span style="font-size:11px;font-family:'DM Mono',monospace;color:var(--text-2);">${fmtMoney(l.amount)}</span>
+            <div style="display:flex;gap:4px;align-items:center;">
+              ${(l.notes||[]).length?`<span style="font-size:11px;color:var(--text-3);">💬${l.notes.length}</span>`:''}
+              ${l.followupDate&&fuStatus(l.followupDate)!=='upcoming'?`<span class="badge badge-${fuStatus(l.followupDate)}" style="font-size:10px;padding:1px 6px;">${fuStatus(l.followupDate)==='overdue'?'Late':'Today'}</span>`:''}
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>`;
+  }).join('');
+}
+
+function renderFunnelRevenue() {
+  const ra=leads.filter(x=>x.stage==='activation').reduce((s,l)=>s+Number(l.amount||0),0);
+  const rf=leads.filter(x=>x.stage==='fulltime').reduce((s,l)=>s+Number(l.amount||0),0);
+  const total=leads.length, ft=leads.filter(x=>x.stage==='fulltime').length;
+  document.getElementById('rev-activation').textContent=fmtMoney(ra);
+  document.getElementById('rev-fulltime').textContent=fmtMoney(rf);
+  document.getElementById('conv-rate').textContent=total?Math.round((ft/total)*100)+'%':'0%';
+}
+
+function render() {
+  renderMetrics(); renderRecent();
+  renderFunnel('mini-funnel',true); renderFunnel('full-funnel',false);
+  renderStageStats(); renderLeadsTable();
+  renderFunnelRevenue(); renderFollowups(); renderPipelineBoard();
+}
+
+/* Init */
+document.getElementById('f-date').value=today();
+render();
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('open'); });
+});
+</script>
+</body>
+</html>
